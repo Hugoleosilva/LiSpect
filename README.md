@@ -97,34 +97,64 @@ Consulte também o [Manual Rápido do LiSpect](docs/MANUAL_LISPECT.md) e o arqui
 
 ---
 
-## Passo a Passo Visual (Prints)
+## Passo a Passo Visual
 
-> *(Seção preparada para receber os prints da interface — basta salvar as imagens na pasta `docs/prints/` com os nomes abaixo.)*
+### 1. Tela inicial limpa
+Ao abrir o `LiSpect.exe`, você vê a estrutura fixa dos **3 blocos** (*Prioritário*, *Iniciativas* e *Desenvolvimento Pessoal*), navegação entre dias no topo e adição rápida no rodapé.
 
-### 1. Tela principal e organização em 3 blocos
-Visão limpa do dia atual com os blocos *Prioritário*, *Iniciativas* e *Desenvolvimento Pessoal*, status por clique e inclusão rápida no rodapé.
-
-![Tela principal do LiSpect](docs/prints/01-tela-principal.png)
+![Tela inicial do LiSpect](docs/prints/01-tela-inicial.png)
 
 ### 2. Menu de opções e ações rápidas
-Acesso a feriados, replicação de semana, resumo da Sync, importação/exportação, lembretes, *Sempre visível no topo* e *Iniciar com o Windows*.
+No botão `☰` (ou clicando com o botão direito no ícone da bandeja) ficam as ações de dia, desfazer (`Ctrl+Z`), replicar semana, resumo da Sync, importação/exportação, lembretes, *Sempre visível no topo* e *Iniciar com o Windows*.
 
-![Menu do LiSpect](docs/prints/02-menu.png)
+![Menu de opções](docs/prints/02-menu-opcoes.png)
 
-### 3. Importação de arquivo `.txt` por período
-Escolha um arquivo modelo (como `docs/exemplo_semana.txt`) e defina o intervalo **De / Até** — seja para um único dia, 1 semana ou 4 semanas.
+### 3. Feriados e modos do dia
+Em **Marcar este dia**, você define se o dia é normal, feriado/sem expediente (sem tarefas), somente desenvolvimento pessoal ou automático (respeitando feriados nacionais).
 
-![Importação por período](docs/prints/03-importar-periodo.png)
+![Marcar este dia](docs/prints/03-marcar-dia.png)
 
-### 4. Anotações detalhadas por atividade
-Duplo clique em qualquer atividade abre o título, tópico resumido, status e campo livre de anotações.
+### 4. Preparando ou editando um arquivo `.txt` semanal
+Você pode montar sua semana em texto simples (sem precisar colocar datas) seguindo o modelo de [docs/exemplo_semana.txt](docs/exemplo_semana.txt).
 
-![Atividade e anotações](docs/prints/04-anotacoes.png)
+![Modelo de arquivo .txt](docs/prints/04-arquivo-txt-modelo.png)
 
-### 5. Resumo automático para Daily / Sync
-Gera um texto leve e direto nos 4 tópicos da Sync com botão de cópia rápida.
+### 5. Importação por período (`De / Até`)
+Ao importar o `.txt`, basta escolher o período desejado — um dia pontual (**Só este dia**), **1 semana**, **4 semanas** ou qualquer intervalo personalizado.
 
-![Resumo da Sync](docs/prints/05-sync.png)
+![Importar por período](docs/prints/05-importar-periodo.png)
+
+### 6. Lista preenchida nos 3 blocos
+Após importar, todas as atividades já aparecem distribuídas nos 3 blocos com seus tópicos entre parênteses.
+
+![Lista importada](docs/prints/06-lista-importada.png)
+
+### 7. Modo foco (recolher blocos)
+Clique no nome de qualquer bloco para recolher o que não está usando agora e reduzir a poluição visual.
+
+![Modo foco recolhendo blocos](docs/prints/07-modo-foco.png)
+
+### 8. Fins de semana mais leves
+Nos sábados e domingos, o foco fica apenas no bloco de **Desenvolvimento Pessoal** (ou totalmente livre, sem cobrança).
+
+![Fim de semana](docs/prints/08-fim-de-semana.png)
+
+### 9. Status e edição da atividade
+Dê duplo clique em qualquer item para editar título, tópico e escolher o status (*Não iniciado*, *Iniciado*, *Feito*, *Impedimento / não entregue* ou *Descartado*).
+
+![Edição de status](docs/prints/09-editar-status.png)
+
+### 10. Anotações detalhadas (sem poluir a lista)
+Registre o que foi feito, próximos passos ou impedimentos no campo de anotações. Na lista principal aparece apenas um ícone discreto `✎` indicando que há detalhes salvos.
+
+![Anotações da atividade](docs/prints/10-anotacoes.png)
+
+### 11. Linguagem visual dos status
+Leitura imediata do andamento do dia: `✔` Feito (com `✎` de anotação), `◐` Iniciado, `⚠` Impedimento, `✖` Descartado (riscado) e `○` Não iniciado.
+
+![Status visuais e impedimento](docs/prints/11-status-e-impedimento.png)
+
+![Status visuais na lista](docs/prints/12-status-visuais.png)
 
 ---
 
