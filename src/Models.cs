@@ -204,9 +204,9 @@ namespace LiSpect
                         continue;
                     }
                     string low = line.ToLower();
-                    if (low.Contains("priorit")) { block = 0; continue; }
-                    if (low.Contains("iniciativ")) { block = 1; continue; }
-                    if (low.Contains("pessoal") || low.Contains("desenvolvimento")) { block = 2; continue; }
+                    if (low.Contains("priorit") || (Blocks.Names[0].Length > 0 && low.Contains(Blocks.Names[0].ToLower()))) { block = 0; continue; }
+                    if (low.Contains("iniciativ") || (Blocks.Names[1].Length > 0 && low.Contains(Blocks.Names[1].ToLower()))) { block = 1; continue; }
+                    if (low.Contains("pessoal") || low.Contains("desenvolvimento") || (Blocks.Names[2].Length > 0 && low.Contains(Blocks.Names[2].ToLower()))) { block = 2; continue; }
                     continue;
                 }
 
@@ -307,18 +307,32 @@ namespace LiSpect
         public bool TopMost = true;
         public bool ShowInTaskbar = true;
         public bool SyncReminder = true;
+        public int SyncHour = 10;
+        public int SyncMin = 50;
+        public string[] BlockNames = new string[] { "Prioritário", "Iniciativas", "Desenvolvimento Pessoal" };
         public string LastReminder = "";
         public string LastSync = "";
 
         static string FilePath { get { return Path.Combine(Store.DataDir, "config.txt"); } }
+
+        public void ApplyBlocks()
+        {
+            string[] def = new string[] { "Prioritário", "Iniciativas", "Desenvolvimento Pessoal" };
+            for (int i = 0; i < 3; i++)
+            {
+                string n = (BlockNames[i] ?? "").Trim();
+                BlockNames[i] = n.Length > 0 ? n : def[i];
+                Blocks.Names[i] = BlockNames[i];
+            }
+        }
 
         public static Settings Load()
         {
             Settings s = new Settings();
             try
             {
-                if (!File.Exists(FilePath)) return s;
-                foreach (string line in File.ReadAllLines(FilePath))
+                if (!File.Exists(FilePath)) { s.ApplyBlocks(); return s; }
+                foreach (string line in File.ReadAllLines(FilePath, Encoding.UTF8))
                 {
                     int i = line.IndexOf('=');
                     if (i < 0) continue;
@@ -331,12 +345,18 @@ namespace LiSpect
                         case "TopMost": s.TopMost = v == "1"; break;
                         case "ShowInTaskbar": s.ShowInTaskbar = v == "1"; break;
                         case "SyncReminder": s.SyncReminder = v == "1"; break;
+                        case "SyncHour": s.SyncHour = int.Parse(v); break;
+                        case "SyncMin": s.SyncMin = int.Parse(v); break;
+                        case "Block0": if (v.Length > 0) s.BlockNames[0] = v; break;
+                        case "Block1": if (v.Length > 0) s.BlockNames[1] = v; break;
+                        case "Block2": if (v.Length > 0) s.BlockNames[2] = v; break;
                         case "LastReminder": s.LastReminder = v; break;
                         case "LastSync": s.LastSync = v; break;
                     }
                 }
             }
             catch { }
+            s.ApplyBlocks();
             return s;
         }
 
@@ -344,11 +364,14 @@ namespace LiSpect
         {
             try
             {
+                ApplyBlocks();
                 Directory.CreateDirectory(Store.DataDir);
                 File.WriteAllLines(FilePath, new string[] {
                     "ReminderDay=" + ReminderDay, "ReminderHour=" + ReminderHour, "ReminderMin=" + ReminderMin,
-                    "TopMost=" + (TopMost ? "1" : "0"), "ShowInTaskbar=" + (ShowInTaskbar ? "1" : "0"), "SyncReminder=" + (SyncReminder ? "1" : "0"),
-                    "LastReminder=" + LastReminder, "LastSync=" + LastSync });
+                    "TopMost=" + (TopMost ? "1" : "0"), "ShowInTaskbar=" + (ShowInTaskbar ? "1" : "0"),
+                    "SyncReminder=" + (SyncReminder ? "1" : "0"), "SyncHour=" + SyncHour, "SyncMin=" + SyncMin,
+                    "Block0=" + BlockNames[0], "Block1=" + BlockNames[1], "Block2=" + BlockNames[2],
+                    "LastReminder=" + LastReminder, "LastSync=" + LastSync }, new UTF8Encoding(true));
             }
             catch { }
         }

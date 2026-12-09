@@ -78,12 +78,15 @@ namespace LiSpect
             Color.FromArgb(148, 163, 184), Color.FromArgb(250, 204, 21), Color.FromArgb(34, 197, 94),
             Color.FromArgb(251, 146, 60), Color.FromArgb(248, 113, 113) };
 
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, string lParam);
+
         public MainForm(bool hidden)
         {
             startHidden = hidden;
+            cfg = Settings.Load();
             store = new Store(Path.Combine(Store.DataDir, "lispect_dados.txt"));
             try { store.Load(); } catch (Exception ex) { DarkMsg.Show("Não foi possível ler os dados: " + ex.Message, "LiSpect"); }
-            cfg = Settings.Load();
 
             Text = "LiSpect";
             BackColor = UI.Bg;
@@ -142,33 +145,64 @@ namespace LiSpect
             top.Controls.Add(bMenu);
             Controls.Add(top);
 
-            // rodapé (adicionar)
+            // rodapé (adicionar) — todos os 3 controles na mesma altura e alinhados
             Panel bottom = new Panel();
             bottom.Dock = DockStyle.Bottom;
             bottom.Height = UI.S(46);
             bottom.BackColor = Color.FromArgb(30, 34, 44);
-            bottom.Padding = new Padding(UI.S(8), UI.S(9), UI.S(8), UI.S(6));
-            txtAdd = UI.Box();
-            txtAdd.Dock = DockStyle.Fill;
+
+            cmbBlock = new DarkCombo();
+            cmbBlock.Width = UI.S(126);
+            RefreshBlockCombo();
+            bottom.Controls.Add(cmbBlock);
+
+            Panel txtWrap = new Panel();
+            txtWrap.BackColor = UI.Panel;
+            txtWrap.Paint += delegate (object s, PaintEventArgs pe)
+            {
+                using (Pen p = new Pen(UI.Border))
+                    pe.Graphics.DrawRectangle(p, 0, 0, txtWrap.Width - 1, txtWrap.Height - 1);
+            };
+            txtAdd = new TextBox();
+            txtAdd.BackColor = UI.Panel;
+            txtAdd.ForeColor = Color.FromArgb(248, 250, 252);
+            txtAdd.BorderStyle = BorderStyle.None;
+            txtAdd.HandleCreated += delegate
+            {
+                try { SendMessage(txtAdd.Handle, 0x1501, (IntPtr)1, "Incluir atividade..."); } catch { }
+            };
             txtAdd.KeyDown += delegate (object s, KeyEventArgs e)
             {
                 if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; AddTask(); }
             };
-            bottom.Controls.Add(txtAdd);
+            txtWrap.Click += delegate { txtAdd.Focus(); };
+            txtWrap.Controls.Add(txtAdd);
+            bottom.Controls.Add(txtWrap);
+
             Button bAdd = UI.Btn("+", true);
-            bAdd.Dock = DockStyle.Right;
             bAdd.Width = UI.S(36);
             bAdd.Click += delegate { AddTask(); };
             bottom.Controls.Add(bAdd);
-            cmbBlock = new DarkCombo();
-            cmbBlock.Dock = DockStyle.Left;
-            cmbBlock.Width = UI.S(130);
-            cmbBlock.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbBlock.BackColor = UI.Panel;
-            cmbBlock.ForeColor = UI.Text;
-            cmbBlock.Items.AddRange(new object[] { "Prioritário", "Iniciativas", "Pessoal" });
-            cmbBlock.SelectedIndex = 0;
-            bottom.Controls.Add(cmbBlock);
+
+            Action layoutBottom = delegate
+            {
+                int pad = UI.S(8), gap = UI.S(6);
+                int h = cmbBlock.Height;
+                int y = (bottom.Height - h) / 2;
+                cmbBlock.Location = new Point(pad, y);
+                bAdd.Size = new Size(UI.S(36), h);
+                bAdd.Location = new Point(bottom.Width - pad - bAdd.Width, y);
+                int tx = cmbBlock.Right + gap;
+                int tw = Math.Max(UI.S(40), bAdd.Left - gap - tx);
+                txtWrap.Location = new Point(tx, y);
+                txtWrap.Size = new Size(tw, h);
+                int th = txtAdd.PreferredHeight;
+                txtAdd.Location = new Point(UI.S(7), Math.Max(1, (h - th) / 2));
+                txtAdd.Width = Math.Max(10, tw - UI.S(14));
+                txtWrap.Invalidate();
+            };
+            bottom.Resize += delegate { layoutBottom(); };
+            layoutBottom();
             Controls.Add(bottom);
 
             // menu compartilhado (barra e bandeja)
@@ -591,10 +625,11 @@ namespace LiSpect
             using (TaskRangeForm rf = new TaskRangeForm("Adicionar atividade: período", display, cur, b))
             {
                 if (rf.ShowDialog(this) != DialogResult.OK) return;
-                from = rf.From; to = rf.To; skipWknd = rf.SkipWeekends;
+                from = rf.From; to = rf.To; b = rf.SelectedBlock; skipWknd = rf.SkipWeekends;
             }
             PushUndo();
             InsertTaskInRange(title, topic, b, from, to, skipWknd);
+            cmbBlock.SelectedIndex = b;
             collapsed[b] = false;
             txtAdd.Clear();
             Persist();
@@ -604,14 +639,14 @@ namespace LiSpect
 
         void RepeatTask(Item it)
         {
-            DateTime from, to; bool skipWknd;
+            DateTime from, to; int b = it.Block; bool skipWknd;
             using (TaskRangeForm rf = new TaskRangeForm("Repetir atividade: período", it.Task.Display, cur.AddDays(1), it.Block))
             {
                 if (rf.ShowDialog(this) != DialogResult.OK) return;
-                from = rf.From; to = rf.To; skipWknd = rf.SkipWeekends;
+                from = rf.From; to = rf.To; b = rf.SelectedBlock; skipWknd = rf.SkipWeekends;
             }
             PushUndo();
-            InsertTaskInRange(it.Task.Title, it.Task.Topic, it.Block, from, to, skipWknd);
+            InsertTaskInRange(it.Task.Title, it.Task.Topic, b, from, to, skipWknd);
             Persist();
             Rebuild();
         }
@@ -862,12 +897,26 @@ namespace LiSpect
             return sb.ToString();
         }
 
+        void RefreshBlockCombo()
+        {
+            int idx = cmbBlock.SelectedIndex >= 0 ? cmbBlock.SelectedIndex : 0;
+            cmbBlock.Items.Clear();
+            for (int i = 0; i < 3; i++) cmbBlock.Items.Add(Blocks.Names[i]);
+            cmbBlock.SelectedIndex = Math.Max(0, Math.Min(2, idx));
+        }
+
         // ---------- lembretes ----------
         void DoSettings()
         {
             using (SettingsForm f = new SettingsForm(cfg))
             {
-                if (f.ShowDialog(this) == DialogResult.OK) cfg.Save();
+                if (f.ShowDialog(this) == DialogResult.OK)
+                {
+                    cfg.Save();
+                    RefreshBlockCombo();
+                    Persist();
+                    Rebuild();
+                }
             }
         }
 
@@ -883,11 +932,14 @@ namespace LiSpect
                 tray.ShowBalloonTip(10000, "LiSpect", "Hora de deixar a próxima semana organizada. Clique aqui.", ToolTipIcon.Info);
             }
             else if (cfg.SyncReminder && (now.DayOfWeek == DayOfWeek.Monday || now.DayOfWeek == DayOfWeek.Wednesday) &&
-                cfg.LastSync != today && now.Hour * 60 + now.Minute >= 10 * 60 + 50 && now.Hour < 12)
+                cfg.LastSync != today && now.Hour * 60 + now.Minute >= cfg.SyncHour * 60 + cfg.SyncMin &&
+                now.Hour * 60 + now.Minute <= cfg.SyncHour * 60 + cfg.SyncMin + 90)
             {
                 cfg.LastSync = today; cfg.Save();
                 pendingAction = "sync";
-                tray.ShowBalloonTip(10000, "LiSpect", "A Sync é às 11h. Clique para gerar o resumo.", ToolTipIcon.Info);
+                tray.ShowBalloonTip(10000, "LiSpect",
+                    string.Format("Lembrete da Sync ({0:D2}:{1:D2}). Clique para gerar o resumo.", cfg.SyncHour, cfg.SyncMin),
+                    ToolTipIcon.Info);
             }
         }
 

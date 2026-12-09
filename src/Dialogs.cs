@@ -178,56 +178,96 @@ namespace LiSpect
     {
         readonly Settings cfg;
         readonly ComboBox cmbDay;
-        readonly NumericUpDown numH, numM;
+        readonly DateTimePicker dtpRem, dtpSync;
         readonly CheckBox chkSync;
+        readonly TextBox[] txtBlk = new TextBox[3];
 
         public SettingsForm(Settings s)
         {
             cfg = s;
-            UI.DarkForm(this, "Lembretes", 380, 230);
-            int pad = UI.S(16), y = pad;
+            int W = UI.S(420), pad = UI.S(16), y = pad, fw = W - pad * 2;
+            UI.DarkForm(this, "Lembretes e configura\u00e7\u00f5es", 420, 380);
 
-            Controls.Add(Pos(UI.Lbl("Dia do lembrete para organizar a semana:"), pad, y)); y += UI.S(24);
+            Controls.Add(Pos(UI.Lbl("Dia e hor\u00e1rio do lembrete para organizar a semana:"), pad, y)); y += UI.S(24);
             cmbDay = new DarkCombo();
-            cmbDay.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbDay.BackColor = UI.Panel; cmbDay.ForeColor = UI.Text;
             for (int i = 0; i < 7; i++) cmbDay.Items.Add(Fmt.DayNames[i]);
             cmbDay.SelectedIndex = s.ReminderDay;
-            Pos(cmbDay, pad, y); cmbDay.Width = UI.S(160); Controls.Add(cmbDay);
+            Pos(cmbDay, pad, y); cmbDay.Width = UI.S(170); Controls.Add(cmbDay);
 
-            numH = new NumericUpDown(); numH.Minimum = 0; numH.Maximum = 23; numH.Value = s.ReminderHour;
-            numH.Width = UI.S(52); Pos(numH, pad + UI.S(176), y); Style(numH); Controls.Add(numH);
-            Controls.Add(Pos(UI.Lbl(":"), pad + UI.S(232), y + UI.S(3)));
-            numM = new NumericUpDown(); numM.Minimum = 0; numM.Maximum = 59; numM.Value = s.ReminderMin;
-            numM.Width = UI.S(52); Pos(numM, pad + UI.S(244), y); Style(numM); Controls.Add(numM);
-            y += UI.S(40);
+            dtpRem = TimePicker(s.ReminderHour, s.ReminderMin);
+            Pos(dtpRem, pad + UI.S(184), y); Controls.Add(dtpRem);
+            y += UI.S(42);
 
             chkSync = new CheckBox();
-            chkSync.Text = "Lembrar da Sync (segunda e quarta, 10h50)";
+            chkSync.Text = "Lembrar da Sync (segunda e quarta):";
             chkSync.AutoSize = true; chkSync.Checked = s.SyncReminder; chkSync.ForeColor = UI.Text;
-            Pos(chkSync, pad, y); Controls.Add(chkSync);
-            y += UI.S(46);
+            Pos(chkSync, pad, y + UI.S(3)); Controls.Add(chkSync);
+
+            dtpSync = TimePicker(s.SyncHour, s.SyncMin);
+            Pos(dtpSync, pad + UI.S(254), y);
+            dtpSync.Enabled = s.SyncReminder;
+            chkSync.CheckedChanged += delegate { dtpSync.Enabled = chkSync.Checked; };
+            Controls.Add(dtpSync);
+            y += UI.S(44);
+
+            Panel sep = new Panel();
+            sep.BackColor = UI.Border;
+            sep.Location = new Point(pad, y);
+            sep.Size = new Size(fw, 1);
+            Controls.Add(sep);
+            y += UI.S(14);
+
+            Controls.Add(Pos(UI.Lbl("Nomes dos 3 blocos (personaliz\u00e1vel):"), pad, y)); y += UI.S(24);
+            string[] hints = { "Bloco 1:", "Bloco 2:", "Bloco 3:" };
+            for (int i = 0; i < 3; i++)
+            {
+                Label lb = UI.Lbl(hints[i]);
+                Pos(lb, pad, y + UI.S(4));
+                Controls.Add(lb);
+                txtBlk[i] = UI.Box();
+                txtBlk[i].Text = s.BlockNames[i];
+                Pos(txtBlk[i], pad + UI.S(64), y);
+                txtBlk[i].Width = fw - UI.S(64);
+                Controls.Add(txtBlk[i]);
+                y += UI.S(34);
+            }
+            y += UI.S(10);
 
             int bw = UI.S(100), bh = UI.S(30);
             Button cancel = UI.Btn("Cancelar", false);
-            cancel.Size = new Size(bw, bh); cancel.Location = new Point(UI.S(380) - pad - bw, y);
+            cancel.Size = new Size(bw, bh); cancel.Location = new Point(W - pad - bw, y);
             cancel.DialogResult = DialogResult.Cancel; Controls.Add(cancel);
             Button ok = UI.Btn("Salvar", true);
             ok.Size = new Size(bw, bh); ok.Location = new Point(cancel.Left - UI.S(8) - bw, y);
             ok.Click += OnSave; Controls.Add(ok);
+            AcceptButton = ok;
             CancelButton = cancel;
-            ClientSize = new Size(UI.S(380), y + bh + pad);
+            ClientSize = new Size(W, y + bh + pad);
+        }
+
+        static DateTimePicker TimePicker(int h, int m)
+        {
+            DateTimePicker d = new DateTimePicker();
+            d.Format = DateTimePickerFormat.Custom;
+            d.CustomFormat = "HH:mm";
+            d.ShowUpDown = true;
+            d.Width = UI.S(82);
+            d.Value = new DateTime(2000, 1, 1, Math.Max(0, Math.Min(23, h)), Math.Max(0, Math.Min(59, m)), 0);
+            return d;
         }
 
         static Control Pos(Control c, int x, int y) { c.Location = new Point(x, y); return c; }
-        static void Style(NumericUpDown n) { n.BackColor = UI.Panel; n.ForeColor = UI.Text; }
 
         void OnSave(object sender, EventArgs e)
         {
             cfg.ReminderDay = cmbDay.SelectedIndex;
-            cfg.ReminderHour = (int)numH.Value;
-            cfg.ReminderMin = (int)numM.Value;
+            cfg.ReminderHour = dtpRem.Value.Hour;
+            cfg.ReminderMin = dtpRem.Value.Minute;
             cfg.SyncReminder = chkSync.Checked;
+            cfg.SyncHour = dtpSync.Value.Hour;
+            cfg.SyncMin = dtpSync.Value.Minute;
+            for (int i = 0; i < 3; i++) cfg.BlockNames[i] = txtBlk[i].Text.Trim();
+            cfg.ApplyBlocks();
             DialogResult = DialogResult.OK;
             Close();
         }
@@ -325,18 +365,29 @@ namespace LiSpect
     public class TaskRangeForm : Form
     {
         readonly DateTimePicker dtFrom, dtTo;
+        readonly ComboBox cmbBlk;
         readonly CheckBox chkSkipWknd;
         public DateTime From, To;
+        public int SelectedBlock;
         public bool SkipWeekends;
 
         public TaskRangeForm(string caption, string taskDisplay, DateTime suggestedFrom, int blockIdx)
         {
-            UI.DarkForm(this, caption, 440, 265);
+            UI.DarkForm(this, caption, 440, 305);
             int pad = UI.S(16), y = pad, W = UI.S(440);
             Label l = UI.Lbl("Atividade: " + taskDisplay);
-            l.AutoSize = false; l.Size = new Size(W - pad * 2, UI.S(38)); l.Location = new Point(pad, y);
+            l.AutoSize = false; l.Size = new Size(W - pad * 2, UI.S(36)); l.Location = new Point(pad, y);
             l.ForeColor = UI.Text;
-            Controls.Add(l); y += UI.S(44);
+            Controls.Add(l); y += UI.S(40);
+
+            Label lb = UI.Lbl("Bloco:"); lb.Location = new Point(pad, y + UI.S(5)); Controls.Add(lb);
+            cmbBlk = new DarkCombo();
+            for (int i = 0; i < 3; i++) cmbBlk.Items.Add(Blocks.Names[i]);
+            cmbBlk.SelectedIndex = Math.Max(0, Math.Min(2, blockIdx));
+            cmbBlk.Location = new Point(pad + UI.S(54), y);
+            cmbBlk.Width = W - pad * 2 - UI.S(54);
+            Controls.Add(cmbBlk);
+            y += UI.S(38);
 
             Label a = UI.Lbl("De:"); a.Location = new Point(pad, y + UI.S(4)); Controls.Add(a);
             dtFrom = new DateTimePicker(); dtFrom.Format = DateTimePickerFormat.Short; dtFrom.Value = suggestedFrom;
@@ -355,7 +406,7 @@ namespace LiSpect
             p2.Click += delegate
             {
                 DateTime mon = Fmt.Monday(dtFrom.Value);
-                DateTime end = blockIdx < 2 ? mon.AddDays(4) : mon.AddDays(6);
+                DateTime end = cmbBlk.SelectedIndex < 2 ? mon.AddDays(4) : mon.AddDays(6);
                 if (end < dtFrom.Value.Date) end = mon.AddDays(6);
                 dtTo.Value = end;
             }; Controls.Add(p2);
@@ -373,6 +424,7 @@ namespace LiSpect
             chkSkipWknd.ForeColor = UI.Text;
             chkSkipWknd.Checked = blockIdx < 2;
             chkSkipWknd.Location = new Point(pad, y);
+            cmbBlk.SelectedIndexChanged += delegate { chkSkipWknd.Checked = cmbBlk.SelectedIndex < 2; };
             Controls.Add(chkSkipWknd);
             y += UI.S(36);
 
@@ -385,6 +437,7 @@ namespace LiSpect
             ok.Click += delegate
             {
                 From = dtFrom.Value.Date; To = dtTo.Value.Date;
+                SelectedBlock = cmbBlk.SelectedIndex < 0 ? 0 : cmbBlk.SelectedIndex;
                 SkipWeekends = chkSkipWknd.Checked;
                 if ((To - From).TotalDays > 400)
                 {
