@@ -85,7 +85,8 @@ Isso gerará o arquivo `LiSpect.exe` na pasta do projeto.
 | **Trocar de dia** | Botões `◀` / `▶` ou **Hoje** no topo |
 | **Mudar status da tarefa** | Clique no ícone à esquerda da tarefa (ou tecla `Espaço`) |
 | **Abrir ou editar anotações** | Duplo clique na tarefa (`✎` indica que há anotação salva) |
-| **Adicionar tarefa rápida** | Escolha o bloco na caixa inferior, digite a tarefa e pressione `Enter` (texto entre `(...)` no final vira o tópico) |
+| **Adicionar tarefa (pontual ou período)** | Escolha o bloco na caixa inferior, digite a tarefa e pressione `Enter` — escolha **Só este dia**, **Resto semana**, **1 semana**, **4 semanas** ou um intervalo **De / Até** (texto entre `(...)` vira o tópico) |
+| **Repetir tarefa já existente** | Clique com botão direito na tarefa → *Repetir em um período...* |
 | **Excluir tarefa** | Selecione e pressione `Delete` (ou clique com botão direito → *Excluir*) |
 | **Recolher / expandir bloco** | Clique no título do bloco (modo foco) |
 | **Desfazer última ação** | `Ctrl+Z` ou `☰` → *Desfazer última ação* |

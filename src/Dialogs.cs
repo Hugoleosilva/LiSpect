@@ -322,6 +322,84 @@ namespace LiSpect
         }
     }
 
+    public class TaskRangeForm : Form
+    {
+        readonly DateTimePicker dtFrom, dtTo;
+        readonly CheckBox chkSkipWknd;
+        public DateTime From, To;
+        public bool SkipWeekends;
+
+        public TaskRangeForm(string caption, string taskDisplay, DateTime suggestedFrom, int blockIdx)
+        {
+            UI.DarkForm(this, caption, 440, 265);
+            int pad = UI.S(16), y = pad, W = UI.S(440);
+            Label l = UI.Lbl("Atividade: " + taskDisplay);
+            l.AutoSize = false; l.Size = new Size(W - pad * 2, UI.S(38)); l.Location = new Point(pad, y);
+            l.ForeColor = UI.Text;
+            Controls.Add(l); y += UI.S(44);
+
+            Label a = UI.Lbl("De:"); a.Location = new Point(pad, y + UI.S(4)); Controls.Add(a);
+            dtFrom = new DateTimePicker(); dtFrom.Format = DateTimePickerFormat.Short; dtFrom.Value = suggestedFrom;
+            dtFrom.Location = new Point(pad + UI.S(34), y); dtFrom.Width = UI.S(120); Controls.Add(dtFrom);
+            Label b = UI.Lbl("At\u00e9:"); b.Location = new Point(pad + UI.S(176), y + UI.S(4)); Controls.Add(b);
+            dtTo = new DateTimePicker(); dtTo.Format = DateTimePickerFormat.Short; dtTo.Value = suggestedFrom;
+            dtTo.Location = new Point(pad + UI.S(222), y); dtTo.Width = UI.S(120); Controls.Add(dtTo);
+            dtFrom.ValueChanged += delegate { if (dtTo.Value < dtFrom.Value) dtTo.Value = dtFrom.Value; };
+            y += UI.S(38);
+
+            int gap = UI.S(6), pw = (W - pad * 2 - gap * 3) / 4, ph = UI.S(28);
+            Button p1 = UI.Btn("S\u00f3 este dia", false); p1.Size = new Size(pw, ph); p1.Location = new Point(pad, y);
+            p1.Click += delegate { dtFrom.Value = suggestedFrom; dtTo.Value = suggestedFrom; }; Controls.Add(p1);
+
+            Button p2 = UI.Btn("Resto semana", false); p2.Size = new Size(pw, ph); p2.Location = new Point(pad + (pw + gap), y);
+            p2.Click += delegate
+            {
+                DateTime mon = Fmt.Monday(dtFrom.Value);
+                DateTime end = blockIdx < 2 ? mon.AddDays(4) : mon.AddDays(6);
+                if (end < dtFrom.Value.Date) end = mon.AddDays(6);
+                dtTo.Value = end;
+            }; Controls.Add(p2);
+
+            Button p3 = UI.Btn("1 semana", false); p3.Size = new Size(pw, ph); p3.Location = new Point(pad + (pw + gap) * 2, y);
+            p3.Click += delegate { dtTo.Value = dtFrom.Value.Date.AddDays(6); }; Controls.Add(p3);
+
+            Button p4 = UI.Btn("4 semanas", false); p4.Size = new Size(pw, ph); p4.Location = new Point(pad + (pw + gap) * 3, y);
+            p4.Click += delegate { dtTo.Value = dtFrom.Value.Date.AddDays(27); }; Controls.Add(p4);
+            y += UI.S(38);
+
+            chkSkipWknd = new CheckBox();
+            chkSkipWknd.Text = "Pular fins de semana (S\u00e1b / Dom) e feriados";
+            chkSkipWknd.AutoSize = true;
+            chkSkipWknd.ForeColor = UI.Text;
+            chkSkipWknd.Checked = blockIdx < 2;
+            chkSkipWknd.Location = new Point(pad, y);
+            Controls.Add(chkSkipWknd);
+            y += UI.S(36);
+
+            int bw = UI.S(100), bh = UI.S(30);
+            Button cancel = UI.Btn("Cancelar", false);
+            cancel.Size = new Size(bw, bh); cancel.Location = new Point(W - pad - bw, y);
+            cancel.DialogResult = DialogResult.Cancel; Controls.Add(cancel);
+            Button ok = UI.Btn("Adicionar", true);
+            ok.Size = new Size(bw, bh); ok.Location = new Point(cancel.Left - UI.S(8) - bw, y);
+            ok.Click += delegate
+            {
+                From = dtFrom.Value.Date; To = dtTo.Value.Date;
+                SkipWeekends = chkSkipWknd.Checked;
+                if ((To - From).TotalDays > 400)
+                {
+                    DarkMsg.Show("Per\u00edodo muito longo (m\u00e1ximo de cerca de 1 ano).", "LiSpect");
+                    return;
+                }
+                DialogResult = DialogResult.OK; Close();
+            };
+            Controls.Add(ok);
+            AcceptButton = ok;
+            CancelButton = cancel;
+            ClientSize = new Size(W, y + bh + pad);
+        }
+    }
+
     public class TextForm : Form
     {
         public TextForm(string title, string text)

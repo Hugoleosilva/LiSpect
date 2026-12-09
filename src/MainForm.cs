@@ -491,6 +491,9 @@ namespace LiSpect
                 ToolStripMenuItem edit = new ToolStripMenuItem("Editar / anotações...");
                 edit.Click += delegate { EditTask(it); };
                 cm.Items.Add(edit);
+                ToolStripMenuItem rep = new ToolStripMenuItem("Repetir em um período...");
+                rep.Click += delegate { RepeatTask(it); };
+                cm.Items.Add(rep);
                 for (int s = 0; s < 5; s++)
                 {
                     int st = s;
@@ -583,18 +586,64 @@ namespace LiSpect
             string title, topic;
             Fmt.SplitTitle(text, out title, out topic);
             int b = cmbBlock.SelectedIndex < 0 ? 0 : cmbBlock.SelectedIndex;
-            DayEntry day = store.Get(cur, true);
-            int mode = day.EffectiveMode;
-            if (mode == 1) day.Mode = (b == 2) ? 2 : 0;
-            else if (mode == 2 && b < 2) day.Mode = 0;
-            TaskItem t = new TaskItem();
-            t.Title = title; t.Topic = topic;
-            day.Blk[b].Add(t);
+            string display = topic.Length > 0 ? title + " (" + topic + ")" : title;
+            DateTime from, to; bool skipWknd;
+            using (TaskRangeForm rf = new TaskRangeForm("Adicionar atividade: período", display, cur, b))
+            {
+                if (rf.ShowDialog(this) != DialogResult.OK) return;
+                from = rf.From; to = rf.To; skipWknd = rf.SkipWeekends;
+            }
+            PushUndo();
+            InsertTaskInRange(title, topic, b, from, to, skipWknd);
             collapsed[b] = false;
             txtAdd.Clear();
             Persist();
             Rebuild();
             txtAdd.Focus();
+        }
+
+        void RepeatTask(Item it)
+        {
+            DateTime from, to; bool skipWknd;
+            using (TaskRangeForm rf = new TaskRangeForm("Repetir atividade: período", it.Task.Display, cur.AddDays(1), it.Block))
+            {
+                if (rf.ShowDialog(this) != DialogResult.OK) return;
+                from = rf.From; to = rf.To; skipWknd = rf.SkipWeekends;
+            }
+            PushUndo();
+            InsertTaskInRange(it.Task.Title, it.Task.Topic, it.Block, from, to, skipWknd);
+            Persist();
+            Rebuild();
+        }
+
+        void InsertTaskInRange(string title, string topic, int b, DateTime from, DateTime to, bool skipWknd)
+        {
+            bool singleDay = from == to;
+            for (DateTime dt = from; dt <= to; dt = dt.AddDays(1))
+            {
+                if (!singleDay && skipWknd)
+                {
+                    if (dt.DayOfWeek == DayOfWeek.Saturday || dt.DayOfWeek == DayOfWeek.Sunday) continue;
+                    DayEntry existing = store.Get(dt, false);
+                    string hn;
+                    int eff = existing != null ? existing.EffectiveMode : (Holidays.IsHoliday(dt, out hn) ? 1 : 0);
+                    if (eff == 1) continue;
+                }
+                DayEntry day = store.Get(dt, true);
+                if (singleDay)
+                {
+                    int mode = day.EffectiveMode;
+                    if (mode == 1) day.Mode = (b == 2) ? 2 : 0;
+                    else if (mode == 2 && b < 2) day.Mode = 0;
+                }
+                bool dup = false;
+                foreach (TaskItem x in day.Blk[b])
+                    if (string.Equals(x.Title, title, StringComparison.OrdinalIgnoreCase)) { dup = true; break; }
+                if (dup) continue;
+                TaskItem t = new TaskItem();
+                t.Title = title; t.Topic = topic;
+                day.Blk[b].Add(t);
+            }
         }
 
         void SetMode(int mode)
