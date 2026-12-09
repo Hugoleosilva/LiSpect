@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -61,7 +61,7 @@ namespace LiSpect
         readonly TextBox txtAdd;
         readonly NotifyIcon tray;
         readonly ContextMenuStrip menu;
-        readonly ToolStripMenuItem miTop, miAuto;
+        readonly ToolStripMenuItem miTop, miTaskbar, miAuto;
         readonly Timer timer;
         readonly bool[] collapsed = new bool[3];
         readonly List<Item> items = new List<Item>();
@@ -94,6 +94,7 @@ namespace LiSpect
             ClientSize = new Size(UI.S(420), UI.S(600));
             StartPosition = FormStartPosition.Manual;
             TopMost = cfg.TopMost;
+            ShowInTaskbar = cfg.ShowInTaskbar;
             Icon = MakeIcon();
 
             fTask = UI.F(10f, FontStyle.Regular);
@@ -197,6 +198,10 @@ namespace LiSpect
             miTop.Checked = cfg.TopMost;
             miTop.Click += delegate { cfg.TopMost = !cfg.TopMost; miTop.Checked = cfg.TopMost; TopMost = cfg.TopMost; cfg.Save(); };
             menu.Items.Add(miTop);
+            miTaskbar = new ToolStripMenuItem("Manter na barra de tarefas");
+            miTaskbar.Checked = cfg.ShowInTaskbar;
+            miTaskbar.Click += delegate { cfg.ShowInTaskbar = !cfg.ShowInTaskbar; miTaskbar.Checked = cfg.ShowInTaskbar; ShowInTaskbar = cfg.ShowInTaskbar; cfg.Save(); };
+            menu.Items.Add(miTaskbar);
             miAuto = new ToolStripMenuItem("Iniciar com o Windows");
             miAuto.Checked = IsAutostart();
             miAuto.Click += delegate { SetAutostart(!IsAutostart()); miAuto.Checked = IsAutostart(); };

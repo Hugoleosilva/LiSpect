@@ -305,6 +305,7 @@ namespace LiSpect
         public int ReminderHour = 16;
         public int ReminderMin = 0;
         public bool TopMost = true;
+        public bool ShowInTaskbar = true;
         public bool SyncReminder = true;
         public string LastReminder = "";
         public string LastSync = "";
@@ -328,6 +329,7 @@ namespace LiSpect
                         case "ReminderHour": s.ReminderHour = int.Parse(v); break;
                         case "ReminderMin": s.ReminderMin = int.Parse(v); break;
                         case "TopMost": s.TopMost = v == "1"; break;
+                        case "ShowInTaskbar": s.ShowInTaskbar = v == "1"; break;
                         case "SyncReminder": s.SyncReminder = v == "1"; break;
                         case "LastReminder": s.LastReminder = v; break;
                         case "LastSync": s.LastSync = v; break;
@@ -345,7 +347,7 @@ namespace LiSpect
                 Directory.CreateDirectory(Store.DataDir);
                 File.WriteAllLines(FilePath, new string[] {
                     "ReminderDay=" + ReminderDay, "ReminderHour=" + ReminderHour, "ReminderMin=" + ReminderMin,
-                    "TopMost=" + (TopMost ? "1" : "0"), "SyncReminder=" + (SyncReminder ? "1" : "0"),
+                    "TopMost=" + (TopMost ? "1" : "0"), "ShowInTaskbar=" + (ShowInTaskbar ? "1" : "0"), "SyncReminder=" + (SyncReminder ? "1" : "0"),
                     "LastReminder=" + LastReminder, "LastSync=" + LastSync });
             }
             catch { }
