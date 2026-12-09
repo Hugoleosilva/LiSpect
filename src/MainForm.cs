@@ -57,6 +57,7 @@ namespace LiSpect
         DateTime cur = DateTime.Today;
         readonly ListBox list;
         readonly Label lblDay;
+        readonly Button bToday;
         readonly ComboBox cmbBlock;
         readonly TextBox txtAdd;
         readonly NotifyIcon tray;
@@ -131,7 +132,7 @@ namespace LiSpect
             Button bPrev = NavBtn("\u25C0", DockStyle.Left, UI.S(44));
             Button bMenu = NavBtn("\u2630", DockStyle.Right, UI.S(44));
             Button bNext = NavBtn("\u25B6", DockStyle.Right, UI.S(44));
-            Button bToday = NavBtn("Hoje", DockStyle.Right, UI.S(54));
+            bToday = NavBtn("Hoje", DockStyle.Right, UI.S(54));
             bPrev.Click += delegate { GoTo(cur.AddDays(-1)); };
             bNext.Click += delegate { GoTo(cur.AddDays(1)); };
             bToday.Click += delegate { GoTo(DateTime.Today); };
@@ -372,9 +373,8 @@ namespace LiSpect
                 if (Holidays.IsHoliday(cur, out hn)) mode = 1;
             }
 
-            string label = Fmt.DayLabel(cur);
-            if (cur == DateTime.Today) label += "  (hoje)";
-            lblDay.Text = label;
+            lblDay.Text = Fmt.DayLabel(cur);
+            bToday.ForeColor = cur == DateTime.Today ? UI.Green : UI.Text;
 
             string holName;
             bool isHol = Holidays.IsHoliday(cur, out holName);
