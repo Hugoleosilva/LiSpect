@@ -156,6 +156,18 @@ Leitura imediata do andamento do dia: `✔` Feito (com `✎` de anotação), `�
 
 ![Status visuais na lista](docs/prints/12-status-visuais.png)
 
+### 12. Exportar a semana em `.txt`
+Em **Exportar semana (.txt)...**, você salva toda a semana atual em um arquivo de texto organizado — útil para backup ou edição rápida no Bloco de Notas.
+
+![Exportar semana em .txt](docs/prints/13-exportar-semana.png)
+
+![Arquivo .txt exportado](docs/prints/14-arquivo-exportado.png)
+
+### 13. Resumo automático para Daily / Sync
+Em **Gerar resumo da Sync...**, o LiSpect monta um texto leve nos 4 tópicos clássicos (*No que estou trabalhando*, *O que fiz / estou fazendo*, *Próximos passos* e *Impedimentos*) com botão **Copiar texto**.
+
+![Resumo da Sync](docs/prints/15-sync-resumo.png)
+
 ---
 
 ## Estrutura do Repositório
