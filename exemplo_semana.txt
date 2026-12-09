@@ -1,0 +1,75 @@
+📅Segunda
+
+⚠️Bloco Prioritário (Obrigatório / Core):
+[⏳] Organização Semanal (Conferir prioridades);
+[⏳] Projeto Principal (Entregas da sprint);
+
+👨‍💻Bloco Iniciativas (Melhorias / Extras do Trabalho):
+[⏳] Melhoria de Processo (Documentação);
+[⏳] Portfólio de Projetos (Atualizar quando necessário);
+
+📖Bloco Desenvolvimento Pessoal (Estudos / Fora do Trabalho):
+[⏳] Inglês (Curso Online);
+[⏳] Estudos Técnicos (Revisão prática);
+[⏳] Leituras em Rodízio (Livro 1, Livro 2);
+
+📅Terça
+
+⚠️Bloco Prioritário (Obrigatório / Core):
+[⏳] Projeto Principal (Entregas da sprint);
+
+👨‍💻Bloco Iniciativas (Melhorias / Extras do Trabalho):
+[⏳] Melhoria de Processo (Documentação);
+
+📖Bloco Desenvolvimento Pessoal (Estudos / Fora do Trabalho):
+[⏳] Inglês (Curso Online);
+[⏳] Estudos Técnicos (Revisão prática);
+[⏳] Leituras em Rodízio (Livro 1, Livro 2);
+
+📅Quarta
+
+⚠️Bloco Prioritário (Obrigatório / Core):
+[⏳] Projeto Principal (Entregas da sprint);
+
+👨‍💻Bloco Iniciativas (Melhorias / Extras do Trabalho):
+[⏳] Melhoria de Processo (Documentação);
+
+📖Bloco Desenvolvimento Pessoal (Estudos / Fora do Trabalho):
+[⏳] Inglês (Curso Online);
+[⏳] Leituras em Rodízio (Livro 1, Livro 2);
+
+📅Quinta
+
+⚠️Bloco Prioritário (Obrigatório / Core):
+[⏳] Projeto Principal (Entregas da sprint);
+
+👨‍💻Bloco Iniciativas (Melhorias / Extras do Trabalho):
+[⏳] Portfólio de Projetos (Atualizar quando necessário);
+
+📖Bloco Desenvolvimento Pessoal (Estudos / Fora do Trabalho):
+[⏳] Inglês (Curso Online);
+[⏳] Estudos Técnicos (Revisão prática);
+
+📅Sexta
+
+⚠️Bloco Prioritário (Obrigatório / Core):
+[⏳] Organização da Próxima Semana (Planejamento leve);
+[⏳] Projeto Principal (Entregas da sprint);
+
+👨‍💻Bloco Iniciativas (Melhorias / Extras do Trabalho):
+[⏳] Portfólio de Projetos (Atualizar quando necessário);
+
+📖Bloco Desenvolvimento Pessoal (Estudos / Fora do Trabalho):
+[⏳] Inglês (Curso Online);
+[⏳] Leituras em Rodízio (Livro 1, Livro 2);
+
+📅Sábado
+
+📖Bloco Desenvolvimento Pessoal (Estudos / Fora do Trabalho):
+[⏳] Inglês (Curso Online);
+[⏳] Leituras em Rodízio (Livro 1, Livro 2);
+
+📅Domingo
+
+📖Bloco Desenvolvimento Pessoal (Estudos / Fora do Trabalho):
+[⏳] Leituras em Rodízio (Livro 1, Livro 2);

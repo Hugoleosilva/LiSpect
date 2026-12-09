@@ -1,0 +1,6 @@
+# Arquivos locais/pessoais que não precisam ir para o repositório público
+lispect.md
+lispect_importacao.txt
+LiSpect_novo.exe
+.tmp/
+*.tmp

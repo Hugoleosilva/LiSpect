@@ -1,0 +1,352 @@
+﻿using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace LiSpect
+{
+    public static class UI
+    {
+        public static readonly Color Bg = Color.FromArgb(24, 26, 32);
+        public static readonly Color Panel = Color.FromArgb(36, 41, 52);
+        public static readonly Color Text = Color.FromArgb(241, 245, 249);
+        public static readonly Color Dim = Color.FromArgb(148, 163, 184);
+        public static readonly Color Border = Color.FromArgb(71, 85, 105);
+        public static readonly Color Green = Color.FromArgb(34, 197, 94);
+        public static float K = 1f;
+
+        public static void InitScale()
+        {
+            using (Form f = new Form())
+            using (Graphics g = f.CreateGraphics())
+            {
+                if (g.DpiY > 0) K = g.DpiY / 96f;
+            }
+        }
+
+        public static int S(int v) { return (int)Math.Round(v * K); }
+
+        public static Font F(float size, FontStyle st)
+        {
+            return new Font("Segoe UI", size, st);
+        }
+
+        public static Button Btn(string text, bool primary)
+        {
+            Button b = new Button();
+            b.Text = text;
+            b.FlatStyle = FlatStyle.Flat;
+            b.FlatAppearance.BorderColor = primary ? Green : Border;
+            b.BackColor = primary ? Color.FromArgb(22, 101, 52) : Color.FromArgb(39, 45, 58);
+            b.ForeColor = primary ? Color.White : Text;
+            b.Cursor = Cursors.Hand;
+            b.UseVisualStyleBackColor = false;
+            return b;
+        }
+
+        public static Label Lbl(string t)
+        {
+            Label l = new Label();
+            l.Text = t;
+            l.AutoSize = true;
+            l.ForeColor = Color.FromArgb(203, 213, 225);
+            return l;
+        }
+
+        public static void DarkForm(Form f, string title, int w, int h)
+        {
+            f.Text = title;
+            f.FormBorderStyle = FormBorderStyle.FixedDialog;
+            f.MaximizeBox = false;
+            f.MinimizeBox = false;
+            f.ShowInTaskbar = false;
+            f.StartPosition = FormStartPosition.CenterScreen;
+            f.BackColor = Bg;
+            f.ForeColor = Text;
+            f.Font = F(9.5f, FontStyle.Regular);
+            f.ClientSize = new Size(S(w), S(h));
+        }
+
+        public static TextBox Box()
+        {
+            TextBox t = new TextBox();
+            t.BackColor = Panel;
+            t.ForeColor = Color.FromArgb(248, 250, 252);
+            t.BorderStyle = BorderStyle.FixedSingle;
+            return t;
+        }
+    }
+
+    public class DarkRenderer : ToolStripProfessionalRenderer
+    {
+        public DarkRenderer() : base(new DarkColors()) { }
+
+        protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
+        {
+            e.TextColor = e.Item.Enabled ? UI.Text : UI.Dim;
+            base.OnRenderItemText(e);
+        }
+
+        protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e)
+        {
+            e.ArrowColor = UI.Text;
+            base.OnRenderArrow(e);
+        }
+    }
+
+    public class DarkColors : ProfessionalColorTable
+    {
+        static readonly Color Back = Color.FromArgb(30, 34, 44);
+        public override Color ToolStripDropDownBackground { get { return Back; } }
+        public override Color ImageMarginGradientBegin { get { return Back; } }
+        public override Color ImageMarginGradientMiddle { get { return Back; } }
+        public override Color ImageMarginGradientEnd { get { return Back; } }
+        public override Color MenuBorder { get { return UI.Border; } }
+        public override Color MenuItemBorder { get { return UI.Border; } }
+        public override Color MenuItemSelected { get { return Color.FromArgb(51, 65, 85); } }
+        public override Color MenuItemSelectedGradientBegin { get { return Color.FromArgb(51, 65, 85); } }
+        public override Color MenuItemSelectedGradientEnd { get { return Color.FromArgb(51, 65, 85); } }
+        public override Color MenuItemPressedGradientBegin { get { return Color.FromArgb(51, 65, 85); } }
+        public override Color MenuItemPressedGradientEnd { get { return Color.FromArgb(51, 65, 85); } }
+        public override Color SeparatorDark { get { return UI.Border; } }
+        public override Color SeparatorLight { get { return UI.Border; } }
+    }
+
+    public class TaskEditForm : Form
+    {
+        readonly TaskItem task;
+        readonly TextBox txtTitle, txtTopic, txtNote;
+        readonly ComboBox cmbStatus;
+
+        public TaskEditForm(TaskItem t, string caption)
+        {
+            task = t;
+            UI.DarkForm(this, caption, 440, 420);
+            int pad = UI.S(16), w = UI.S(440) - pad * 2, y = pad;
+
+            Controls.Add(Place(UI.Lbl("Atividade:"), pad, y)); y += UI.S(22);
+            txtTitle = UI.Box(); txtTitle.Text = t.Title; Place(txtTitle, pad, y); txtTitle.Width = w; Controls.Add(txtTitle); y += UI.S(34);
+
+            Controls.Add(Place(UI.Lbl("Tópico (resumo que aparece entre parênteses na lista):"), pad, y)); y += UI.S(22);
+            txtTopic = UI.Box(); txtTopic.Text = t.Topic; Place(txtTopic, pad, y); txtTopic.Width = w; Controls.Add(txtTopic); y += UI.S(34);
+
+            Controls.Add(Place(UI.Lbl("Status:"), pad, y)); y += UI.S(22);
+            cmbStatus = new DarkCombo();
+            cmbStatus.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbStatus.BackColor = UI.Panel; cmbStatus.ForeColor = UI.Text;
+            for (int i = 0; i < Status.Names.Length; i++) cmbStatus.Items.Add(Status.Names[i]);
+            cmbStatus.SelectedIndex = t.Status;
+            Place(cmbStatus, pad, y); cmbStatus.Width = w; Controls.Add(cmbStatus); y += UI.S(34);
+
+            Controls.Add(Place(UI.Lbl("Anotações (o que foi feito, como, próximos passos, impedimentos):"), pad, y)); y += UI.S(22);
+            txtNote = UI.Box(); txtNote.Multiline = true; txtNote.ScrollBars = ScrollBars.Vertical; txtNote.AcceptsReturn = true;
+            txtNote.Text = (t.Note ?? "").Replace("\n", "\r\n");
+            Place(txtNote, pad, y); txtNote.Size = new Size(w, UI.S(130)); Controls.Add(txtNote); y += UI.S(142);
+
+            int bw = UI.S(100), bh = UI.S(30);
+            Button cancel = UI.Btn("Cancelar", false);
+            cancel.Size = new Size(bw, bh); cancel.Location = new Point(UI.S(440) - pad - bw, y);
+            cancel.DialogResult = DialogResult.Cancel; Controls.Add(cancel);
+            Button ok = UI.Btn("Salvar", true);
+            ok.Size = new Size(bw, bh); ok.Location = new Point(cancel.Left - UI.S(8) - bw, y);
+            ok.Click += OnSave; Controls.Add(ok);
+            AcceptButton = null; CancelButton = cancel;
+            ClientSize = new Size(UI.S(440), y + bh + pad);
+        }
+
+        static Control Place(Control c, int x, int y) { c.Location = new Point(x, y); return c; }
+
+        void OnSave(object sender, EventArgs e)
+        {
+            string title, topic;
+            Fmt.SplitTitle(txtTitle.Text, out title, out topic);
+            if (title.Length == 0)
+            {
+                DarkMsg.Show("Informe o nome da atividade.", "LiSpect", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            string t2 = txtTopic.Text.Trim();
+            task.Title = title;
+            task.Topic = t2.Length > 0 ? t2 : topic;
+            task.Status = cmbStatus.SelectedIndex;
+            task.Note = txtNote.Text.Replace("\r", "").Trim();
+            DialogResult = DialogResult.OK;
+            Close();
+        }
+    }
+
+    public class SettingsForm : Form
+    {
+        readonly Settings cfg;
+        readonly ComboBox cmbDay;
+        readonly NumericUpDown numH, numM;
+        readonly CheckBox chkSync;
+
+        public SettingsForm(Settings s)
+        {
+            cfg = s;
+            UI.DarkForm(this, "Lembretes", 380, 230);
+            int pad = UI.S(16), y = pad;
+
+            Controls.Add(Pos(UI.Lbl("Dia do lembrete para organizar a semana:"), pad, y)); y += UI.S(24);
+            cmbDay = new DarkCombo();
+            cmbDay.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbDay.BackColor = UI.Panel; cmbDay.ForeColor = UI.Text;
+            for (int i = 0; i < 7; i++) cmbDay.Items.Add(Fmt.DayNames[i]);
+            cmbDay.SelectedIndex = s.ReminderDay;
+            Pos(cmbDay, pad, y); cmbDay.Width = UI.S(160); Controls.Add(cmbDay);
+
+            numH = new NumericUpDown(); numH.Minimum = 0; numH.Maximum = 23; numH.Value = s.ReminderHour;
+            numH.Width = UI.S(52); Pos(numH, pad + UI.S(176), y); Style(numH); Controls.Add(numH);
+            Controls.Add(Pos(UI.Lbl(":"), pad + UI.S(232), y + UI.S(3)));
+            numM = new NumericUpDown(); numM.Minimum = 0; numM.Maximum = 59; numM.Value = s.ReminderMin;
+            numM.Width = UI.S(52); Pos(numM, pad + UI.S(244), y); Style(numM); Controls.Add(numM);
+            y += UI.S(40);
+
+            chkSync = new CheckBox();
+            chkSync.Text = "Lembrar da Sync (segunda e quarta, 10h50)";
+            chkSync.AutoSize = true; chkSync.Checked = s.SyncReminder; chkSync.ForeColor = UI.Text;
+            Pos(chkSync, pad, y); Controls.Add(chkSync);
+            y += UI.S(46);
+
+            int bw = UI.S(100), bh = UI.S(30);
+            Button cancel = UI.Btn("Cancelar", false);
+            cancel.Size = new Size(bw, bh); cancel.Location = new Point(UI.S(380) - pad - bw, y);
+            cancel.DialogResult = DialogResult.Cancel; Controls.Add(cancel);
+            Button ok = UI.Btn("Salvar", true);
+            ok.Size = new Size(bw, bh); ok.Location = new Point(cancel.Left - UI.S(8) - bw, y);
+            ok.Click += OnSave; Controls.Add(ok);
+            CancelButton = cancel;
+            ClientSize = new Size(UI.S(380), y + bh + pad);
+        }
+
+        static Control Pos(Control c, int x, int y) { c.Location = new Point(x, y); return c; }
+        static void Style(NumericUpDown n) { n.BackColor = UI.Panel; n.ForeColor = UI.Text; }
+
+        void OnSave(object sender, EventArgs e)
+        {
+            cfg.ReminderDay = cmbDay.SelectedIndex;
+            cfg.ReminderHour = (int)numH.Value;
+            cfg.ReminderMin = (int)numM.Value;
+            cfg.SyncReminder = chkSync.Checked;
+            DialogResult = DialogResult.OK;
+            Close();
+        }
+    }
+
+    public class WeekStartForm : Form
+    {
+        readonly DateTimePicker dtp;
+        public DateTime Monday;
+
+        public WeekStartForm(DateTime suggested)
+        {
+            UI.DarkForm(this, "Importar para qual semana?", 400, 190);
+            int pad = UI.S(16), y = pad;
+            Label l = UI.Lbl("Segunda-feira de in\u00edcio da semana (as datas do arquivo s\u00e3o ignoradas; os dias s\u00e3o lidos pela ordem Segunda a Domingo):");
+            l.AutoSize = false; l.Size = new Size(UI.S(400) - pad * 2, UI.S(48)); l.Location = new Point(pad, y);
+            Controls.Add(l); y += UI.S(54);
+            dtp = new DateTimePicker();
+            dtp.Format = DateTimePickerFormat.Short;
+            dtp.Value = suggested;
+            dtp.Location = new Point(pad, y); dtp.Width = UI.S(140);
+            Controls.Add(dtp);
+            Label hint = UI.Lbl("(se escolher outro dia, uso a segunda da mesma semana)");
+            hint.ForeColor = UI.Dim; hint.Font = UI.F(8f, FontStyle.Italic);
+            hint.Location = new Point(pad + UI.S(150), y + UI.S(4));
+            hint.AutoSize = false; hint.Size = new Size(UI.S(220), UI.S(32));
+            Controls.Add(hint);
+            y += UI.S(46);
+            int bw = UI.S(100), bh = UI.S(30);
+            Button cancel = UI.Btn("Cancelar", false);
+            cancel.Size = new Size(bw, bh); cancel.Location = new Point(UI.S(400) - pad - bw, y);
+            cancel.DialogResult = DialogResult.Cancel; Controls.Add(cancel);
+            Button ok = UI.Btn("Importar", true);
+            ok.Size = new Size(bw, bh); ok.Location = new Point(cancel.Left - UI.S(8) - bw, y);
+            ok.Click += delegate { Monday = Fmt.Monday(dtp.Value); DialogResult = DialogResult.OK; Close(); };
+            Controls.Add(ok);
+            CancelButton = cancel;
+            ClientSize = new Size(UI.S(400), y + bh + pad);
+        }
+    }
+
+    public class ImportRangeForm : Form
+    {
+        readonly DateTimePicker dtFrom, dtTo;
+        public DateTime From, To;
+
+        public ImportRangeForm(DateTime suggestedFrom)
+        {
+            UI.DarkForm(this, "Importar: per\u00edodo", 420, 260);
+            int pad = UI.S(16), y = pad, W = UI.S(420);
+            Label l = UI.Lbl("O arquivo \u00e9 usado como modelo semanal (Segunda a Domingo). Ele ser\u00e1 repetido em cada semana do per\u00edodo; as datas do arquivo s\u00e3o ignoradas. Para algo pontual, use o mesmo dia em \"De\" e \"At\u00e9\".");
+            l.AutoSize = false; l.Size = new Size(W - pad * 2, UI.S(66)); l.Location = new Point(pad, y);
+            Controls.Add(l); y += UI.S(72);
+
+            Label a = UI.Lbl("De:"); a.Location = new Point(pad, y + UI.S(4)); Controls.Add(a);
+            dtFrom = new DateTimePicker(); dtFrom.Format = DateTimePickerFormat.Short; dtFrom.Value = suggestedFrom;
+            dtFrom.Location = new Point(pad + UI.S(34), y); dtFrom.Width = UI.S(120); Controls.Add(dtFrom);
+            Label b = UI.Lbl("At\u00e9:"); b.Location = new Point(pad + UI.S(176), y + UI.S(4)); Controls.Add(b);
+            dtTo = new DateTimePicker(); dtTo.Format = DateTimePickerFormat.Short; dtTo.Value = suggestedFrom.AddDays(6);
+            dtTo.Location = new Point(pad + UI.S(222), y); dtTo.Width = UI.S(120); Controls.Add(dtTo);
+            dtFrom.ValueChanged += delegate { if (dtTo.Value < dtFrom.Value) dtTo.Value = dtFrom.Value; };
+            y += UI.S(40);
+
+            int pw = UI.S(120), ph = UI.S(28);
+            Button p1 = UI.Btn("S\u00f3 este dia", false); p1.Size = new Size(pw, ph); p1.Location = new Point(pad, y);
+            p1.Click += delegate { dtTo.Value = dtFrom.Value; }; Controls.Add(p1);
+            Button p2 = UI.Btn("1 semana", false); p2.Size = new Size(pw, ph); p2.Location = new Point(pad + pw + UI.S(8), y);
+            p2.Click += delegate { dtFrom.Value = Fmt.Monday(dtFrom.Value); dtTo.Value = dtFrom.Value.AddDays(6); }; Controls.Add(p2);
+            Button p3 = UI.Btn("4 semanas", false); p3.Size = new Size(pw, ph); p3.Location = new Point(pad + (pw + UI.S(8)) * 2, y);
+            p3.Click += delegate { dtFrom.Value = Fmt.Monday(dtFrom.Value); dtTo.Value = dtFrom.Value.AddDays(27); }; Controls.Add(p3);
+            y += UI.S(46);
+
+            int bw = UI.S(100), bh = UI.S(30);
+            Button cancel = UI.Btn("Cancelar", false);
+            cancel.Size = new Size(bw, bh); cancel.Location = new Point(W - pad - bw, y);
+            cancel.DialogResult = DialogResult.Cancel; Controls.Add(cancel);
+            Button ok = UI.Btn("Importar", true);
+            ok.Size = new Size(bw, bh); ok.Location = new Point(cancel.Left - UI.S(8) - bw, y);
+            ok.Click += delegate
+            {
+                From = dtFrom.Value.Date; To = dtTo.Value.Date;
+                if ((To - From).TotalDays > 400)
+                {
+                    DarkMsg.Show("Per\u00edodo muito longo (m\u00e1ximo de cerca de 1 ano).", "LiSpect");
+                    return;
+                }
+                DialogResult = DialogResult.OK; Close();
+            };
+            Controls.Add(ok);
+            CancelButton = cancel;
+            ClientSize = new Size(W, y + bh + pad);
+        }
+    }
+
+    public class TextForm : Form
+    {
+        public TextForm(string title, string text)
+        {
+            UI.DarkForm(this, title, 520, 460);
+            TextBox tb = UI.Box();
+            tb.Multiline = true; tb.ReadOnly = true; tb.ScrollBars = ScrollBars.Vertical;
+            tb.Text = text.Replace("\n", "\r\n");
+            tb.Location = new Point(UI.S(16), UI.S(16));
+            tb.Size = new Size(UI.S(488), UI.S(380));
+            tb.SelectionStart = 0; tb.SelectionLength = 0;
+            Controls.Add(tb);
+
+            Button copy = UI.Btn("Copiar texto", true);
+            copy.Size = new Size(UI.S(120), UI.S(30));
+            copy.Location = new Point(UI.S(16), UI.S(410));
+            copy.Click += delegate { Clipboard.SetText(tb.Text); };
+            Controls.Add(copy);
+
+            Button close = UI.Btn("Fechar", false);
+            close.Size = new Size(UI.S(100), UI.S(30));
+            close.Location = new Point(UI.S(404), UI.S(410));
+            close.DialogResult = DialogResult.Cancel;
+            Controls.Add(close);
+            CancelButton = close;
+        }
+    }
+}
