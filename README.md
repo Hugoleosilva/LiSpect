@@ -93,7 +93,7 @@ Isso gerará o arquivo `LiSpect.exe` na pasta do projeto.
 
 Os dados são salvos localmente em um único arquivo de texto simples em `%AppData%\LiSpect\lispect_dados.txt`, facilitando backups.
 
-Consulte também o [Manual Rápido do LiSpect](MANUAL_LISPECT.md) e o arquivo [exemplo_semana.txt](exemplo_semana.txt) para testar a importação.
+Consulte também o [Manual Rápido do LiSpect](docs/MANUAL_LISPECT.md) e o arquivo [exemplo_semana.txt](docs/exemplo_semana.txt) para testar a importação.
 
 ---
 
@@ -112,7 +112,7 @@ Acesso a feriados, replicação de semana, resumo da Sync, importação/exporta�
 ![Menu do LiSpect](docs/prints/02-menu.png)
 
 ### 3. Importação de arquivo `.txt` por período
-Escolha um arquivo modelo (como `exemplo_semana.txt`) e defina o intervalo **De / Até** — seja para um único dia, 1 semana ou 4 semanas.
+Escolha um arquivo modelo (como `docs/exemplo_semana.txt`) e defina o intervalo **De / Até** — seja para um único dia, 1 semana ou 4 semanas.
 
 ![Importação por período](docs/prints/03-importar-periodo.png)
 
@@ -133,15 +133,17 @@ Gera um texto leve e direto nos 4 tópicos da Sync com botão de cópia rápida.
 ```text
 LiSpect/
 ├── src/
-│   ├── Models.cs         # Estrutura de dados, parser/serializador .txt e feriados
-│   ├── Dialogs.cs        # Janelas auxiliares (edição, importação, lembretes, Sync)
-│   ├── DarkControls.cs   # Controles customizados no tema escuro (ComboBox e caixas de diálogo)
-│   └── MainForm.cs       # Janela principal, bandeja do sistema, atalho global e lembretes
-├── docs/prints/          # Prints explicativos para o README
-├── build.ps1             # Script de compilação usando csc.exe nativo do Windows
-├── LiSpect.exe           # Executável pronto para uso no Windows
-├── MANUAL_LISPECT.md     # Manual rápido de referência e regras do método
-└── exemplo_semana.txt    # Modelo de arquivo .txt para testar a importação
+│   ├── Models.cs           # Estrutura de dados, parser/serializador .txt e feriados
+│   ├── Dialogs.cs          # Janelas auxiliares (edição, importação, lembretes, Sync)
+│   ├── DarkControls.cs     # Controles customizados no tema escuro (ComboBox e caixas de diálogo)
+│   └── MainForm.cs         # Janela principal, bandeja do sistema, atalho global e lembretes
+├── docs/
+│   ├── MANUAL_LISPECT.md   # Manual rápido de referência e regras do método
+│   ├── exemplo_semana.txt  # Modelo de arquivo .txt para testar a importação
+│   └── prints/             # Prints explicativos para o README
+├── build.ps1               # Script de compilação usando csc.exe nativo do Windows
+├── LiSpect.exe             # Executável pronto para uso no Windows
+└── README.md               # Documentação principal do projeto
 ```
 
 ---
