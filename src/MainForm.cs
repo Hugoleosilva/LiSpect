@@ -57,7 +57,7 @@ namespace LiSpect
         DateTime cur = DateTime.Today;
         readonly ListBox list;
         readonly Label lblDay;
-        readonly Button bToday;
+        readonly Button bToday, bDraft;
         readonly ComboBox cmbBlock;
         readonly TextBox txtAdd;
         readonly NotifyIcon tray;
@@ -135,11 +135,16 @@ namespace LiSpect
             Button bPrev = NavBtn("\u25C0", DockStyle.Left, UI.S(44));
             Button bMenu = NavBtn("\u2630", DockStyle.Right, UI.S(44));
             Button bNext = NavBtn("\u25B6", DockStyle.Right, UI.S(44));
-            bToday = NavBtn("Hoje", DockStyle.Right, UI.S(54));
+            bToday = NavBtn("Hoje", DockStyle.Right, UI.S(50));
+            bDraft = NavBtn("\u270E", DockStyle.Right, UI.S(36));
+            ToolTip tt = new ToolTip();
+            tt.SetToolTip(bDraft, "Rascunhos / ideias r\u00e1pidas");
             bPrev.Click += delegate { GoTo(cur.AddDays(-1)); };
             bNext.Click += delegate { GoTo(cur.AddDays(1)); };
             bToday.Click += delegate { GoTo(DateTime.Today); };
+            bDraft.Click += delegate { OpenDrafts(); };
             top.Controls.Add(bPrev);
+            top.Controls.Add(bDraft);
             top.Controls.Add(bToday);
             top.Controls.Add(bNext);
             top.Controls.Add(bMenu);
@@ -213,6 +218,7 @@ namespace LiSpect
             menu.Font = UI.F(9.5f, FontStyle.Regular);
             AddItem("Mostrar / Ocultar (Ctrl+Alt+L)", delegate { ToggleVisible(); });
             AddItem("Ir para hoje", delegate { ShowForm(); GoTo(DateTime.Today); });
+            AddItem("Rascunhos / ideias rápidas...", delegate { ShowForm(); OpenDrafts(); });
             menu.Items.Add(new ToolStripSeparator());
             ToolStripMenuItem mark = new ToolStripMenuItem("Marcar este dia");
             mark.DropDownItems.Add(SubItem("Dia normal", delegate { SetMode(0); }));
@@ -409,6 +415,7 @@ namespace LiSpect
 
             lblDay.Text = Fmt.DayLabel(cur);
             bToday.ForeColor = cur == DateTime.Today ? UI.Green : UI.Text;
+            UpdateDraftIndicator();
 
             string holName;
             bool isHol = Holidays.IsHoliday(cur, out holName);
@@ -609,13 +616,79 @@ namespace LiSpect
 
         void DeleteTask(Item it)
         {
-            if (DarkMsg.Show("Excluir \"" + it.Task.Title + "\" deste dia?", "LiSpect",
-                MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            int total = 0;
+            foreach (DayEntry d in store.Days.Values)
+                foreach (TaskItem t in d.Blk[it.Block])
+                    if (string.Equals(t.Title, it.Task.Title, StringComparison.OrdinalIgnoreCase)) { total++; break; }
+
+            int scope = 1;
+            if (total > 1)
+            {
+                using (DeleteScopeForm f = new DeleteScopeForm(it.Task.Title, total))
+                {
+                    if (f.ShowDialog(this) != DialogResult.OK || f.Choice == 0) return;
+                    scope = f.Choice;
+                }
+            }
+            else
+            {
+                if (DarkMsg.Show("Excluir \"" + it.Task.Title + "\" deste dia?", "LiSpect",
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            }
+
             PushUndo();
-            DayEntry day = store.Get(cur, false);
-            if (day != null) day.Blk[it.Block].Remove(it.Task);
+            if (scope == 1)
+            {
+                DayEntry day = store.Get(cur, false);
+                if (day != null) day.Blk[it.Block].Remove(it.Task);
+            }
+            else
+            {
+                string target = it.Task.Title;
+                foreach (DayEntry d in store.Days.Values)
+                {
+                    if (scope == 2 && d.Date < cur) continue;
+                    d.Blk[it.Block].RemoveAll(delegate (TaskItem t)
+                    {
+                        return string.Equals(t.Title, target, StringComparison.OrdinalIgnoreCase);
+                    });
+                }
+            }
             Persist();
             Rebuild();
+        }
+
+        // ---------- rascunhos ----------
+        static string DraftsPath { get { return Path.Combine(Store.DataDir, "rascunhos.txt"); } }
+
+        void UpdateDraftIndicator()
+        {
+            bool has = false;
+            try { has = File.Exists(DraftsPath) && File.ReadAllText(DraftsPath, Encoding.UTF8).Trim().Length > 0; } catch { }
+            bDraft.ForeColor = has ? Color.FromArgb(250, 204, 21) : UI.Dim;
+        }
+
+        void OpenDrafts()
+        {
+            string curText = "";
+            try { if (File.Exists(DraftsPath)) curText = File.ReadAllText(DraftsPath, Encoding.UTF8); } catch { }
+            using (ScratchpadForm f = new ScratchpadForm(curText))
+            {
+                DialogResult r = f.ShowDialog(this);
+                if (r != DialogResult.OK && r != DialogResult.Yes) return;
+                try
+                {
+                    Directory.CreateDirectory(Store.DataDir);
+                    File.WriteAllText(DraftsPath, f.Content.TrimEnd(), new UTF8Encoding(true));
+                }
+                catch { }
+                UpdateDraftIndicator();
+                if (r == DialogResult.Yes && !string.IsNullOrEmpty(f.PromoteLine))
+                {
+                    txtAdd.Text = f.PromoteLine;
+                    AddTask();
+                }
+            }
         }
 
         void AddTask()

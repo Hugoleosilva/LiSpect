@@ -453,6 +453,130 @@ namespace LiSpect
         }
     }
 
+    public class DeleteScopeForm : Form
+    {
+        // 0 = cancelar, 1 = só deste dia, 2 = deste dia em diante, 3 = todos os dias
+        public int Choice;
+
+        public DeleteScopeForm(string title, int totalDays)
+        {
+            int W = UI.S(400), pad = UI.S(16), y = pad, fw = W - pad * 2;
+            UI.DarkForm(this, "Excluir atividade", 400, 235);
+
+            Label l = UI.Lbl("\"" + title + "\" aparece em " + totalDays + " dias.\nComo deseja excluir?");
+            l.AutoSize = false; l.Size = new Size(fw, UI.S(44)); l.Location = new Point(pad, y);
+            l.ForeColor = UI.Text;
+            Controls.Add(l); y += UI.S(52);
+
+            int bh = UI.S(32), gap = UI.S(8);
+            Button b1 = UI.Btn("S\u00f3 deste dia", false);
+            b1.Size = new Size(fw, bh); b1.Location = new Point(pad, y);
+            b1.Click += delegate { Choice = 1; DialogResult = DialogResult.OK; Close(); };
+            Controls.Add(b1); y += bh + gap;
+
+            Button b2 = UI.Btn("Deste dia em diante (mant\u00e9m o passado)", false);
+            b2.Size = new Size(fw, bh); b2.Location = new Point(pad, y);
+            b2.Click += delegate { Choice = 2; DialogResult = DialogResult.OK; Close(); };
+            Controls.Add(b2); y += bh + gap;
+
+            Button b3 = UI.Btn("De todos os dias (permanentemente)", true);
+            b3.FlatAppearance.BorderColor = Color.FromArgb(239, 68, 68);
+            b3.BackColor = Color.FromArgb(127, 29, 29);
+            b3.Size = new Size(fw, bh); b3.Location = new Point(pad, y);
+            b3.Click += delegate { Choice = 3; DialogResult = DialogResult.OK; Close(); };
+            Controls.Add(b3); y += bh + UI.S(12);
+
+            Button cancel = UI.Btn("Cancelar", false);
+            cancel.Size = new Size(UI.S(100), UI.S(28)); cancel.Location = new Point(W - pad - cancel.Width, y);
+            cancel.DialogResult = DialogResult.Cancel;
+            Controls.Add(cancel);
+            CancelButton = cancel;
+            ClientSize = new Size(W, y + cancel.Height + pad);
+        }
+    }
+
+    public class ScratchpadForm : Form
+    {
+        readonly TextBox tb;
+        public string Content { get { return tb.Text.Replace("\r", ""); } }
+        public string PromoteLine;
+
+        public ScratchpadForm(string initial)
+        {
+            int W = UI.S(480), H = UI.S(440), pad = UI.S(16), fw = W - pad * 2;
+            UI.DarkForm(this, "Rascunhos (ideias r\u00e1pidas)", 480, 440);
+
+            Label hint = UI.Lbl("Anote ideias soltas sem precisar organizar agora. Cada linha pode virar uma atividade depois.");
+            hint.AutoSize = false; hint.Size = new Size(fw, UI.S(34)); hint.Location = new Point(pad, pad);
+            hint.ForeColor = UI.Dim; hint.Font = UI.F(8.5f, FontStyle.Regular);
+            Controls.Add(hint);
+
+            tb = UI.Box();
+            tb.Multiline = true; tb.ScrollBars = ScrollBars.Vertical; tb.AcceptsReturn = true;
+            tb.Text = (initial ?? "").Replace("\r", "").Replace("\n", "\r\n");
+            tb.Location = new Point(pad, pad + UI.S(38));
+            tb.Size = new Size(fw, UI.S(326));
+            tb.SelectionStart = tb.Text.Length; tb.SelectionLength = 0;
+            Controls.Add(tb);
+
+            int y = tb.Bottom + UI.S(14), bh = UI.S(30);
+            Button promote = UI.Btn("Virar atividade...", false);
+            promote.Size = new Size(UI.S(136), bh); promote.Location = new Point(pad, y);
+            promote.Click += delegate
+            {
+                string line = CurrentLine();
+                if (line.Length == 0)
+                {
+                    DarkMsg.Show(this, "Coloque o cursor em uma linha com texto para transformar em atividade.", "Rascunhos");
+                    return;
+                }
+                PromoteLine = line;
+                RemoveCurrentLine();
+                DialogResult = DialogResult.Yes;
+                Close();
+            };
+            Controls.Add(promote);
+
+            Button close = UI.Btn("Fechar", false);
+            close.Size = new Size(UI.S(92), bh); close.Location = new Point(W - pad - close.Width, y);
+            close.DialogResult = DialogResult.Cancel;
+            Controls.Add(close);
+
+            Button save = UI.Btn("Salvar", true);
+            save.Size = new Size(UI.S(92), bh); save.Location = new Point(close.Left - UI.S(8) - save.Width, y);
+            save.Click += delegate { DialogResult = DialogResult.OK; Close(); };
+            Controls.Add(save);
+
+            CancelButton = close;
+            ClientSize = new Size(W, y + bh + pad);
+        }
+
+        string CurrentLine()
+        {
+            if (tb.SelectionLength > 0) return tb.SelectedText.Replace("\r", "").Replace("\n", " ").Trim();
+            int idx = tb.GetLineFromCharIndex(tb.SelectionStart);
+            string[] lines = tb.Lines;
+            return (idx >= 0 && idx < lines.Length) ? lines[idx].Trim() : "";
+        }
+
+        void RemoveCurrentLine()
+        {
+            if (tb.SelectionLength > 0)
+            {
+                int s = tb.SelectionStart;
+                tb.Text = tb.Text.Remove(s, tb.SelectionLength).Trim('\r', '\n');
+                return;
+            }
+            int idx = tb.GetLineFromCharIndex(tb.SelectionStart);
+            System.Collections.Generic.List<string> lines = new System.Collections.Generic.List<string>(tb.Lines);
+            if (idx >= 0 && idx < lines.Count)
+            {
+                lines.RemoveAt(idx);
+                tb.Lines = lines.ToArray();
+            }
+        }
+    }
+
     public class TextForm : Form
     {
         public TextForm(string title, string text)
