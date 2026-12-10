@@ -569,7 +569,10 @@ namespace LiSpect
         {
             int old = it.Task.Status;
             it.Task.Status = nw;
-            // "Iniciado" permanece nos dias seguintes da semana até concluir.
+            // Regra de propagação para os dias seguintes da mesma semana:
+            // - "Iniciado" permanece nos dias seguintes da semana.
+            // - "Feito", "Impedimento", "Descartado" e "Não iniciado" nunca propagam
+            //   esses status para os dias futuros; se estavam "Iniciado", voltam para "Não iniciado".
             DateTime mon = Fmt.Monday(cur);
             for (int i = 0; i < 7; i++)
             {
@@ -580,8 +583,10 @@ namespace LiSpect
                 foreach (TaskItem o in de.Blk[it.Block])
                 {
                     if (!string.Equals(o.Title, it.Task.Title, StringComparison.OrdinalIgnoreCase)) continue;
-                    if ((nw == Status.Doing && o.Status == Status.Todo) || (old == Status.Doing && o.Status == Status.Doing))
-                        o.Status = nw;
+                    if (nw == Status.Doing)
+                        o.Status = Status.Doing;
+                    else if (old == Status.Doing && o.Status == Status.Doing)
+                        o.Status = Status.Todo;
                 }
             }
             Persist();
