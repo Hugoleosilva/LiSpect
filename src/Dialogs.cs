@@ -373,8 +373,8 @@ namespace LiSpect
 
         public TaskRangeForm(string caption, string taskDisplay, DateTime suggestedFrom, int blockIdx)
         {
-            UI.DarkForm(this, caption, 440, 305);
-            int pad = UI.S(16), y = pad, W = UI.S(440);
+            UI.DarkForm(this, caption, 464, 305);
+            int pad = UI.S(16), y = pad, W = UI.S(464);
             Label l = UI.Lbl("Atividade: " + taskDisplay);
             l.AutoSize = false; l.Size = new Size(W - pad * 2, UI.S(36)); l.Location = new Point(pad, y);
             l.ForeColor = UI.Text;

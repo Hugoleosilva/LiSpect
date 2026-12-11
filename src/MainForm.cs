@@ -589,7 +589,7 @@ namespace LiSpect
                 if (de == null) continue;
                 foreach (TaskItem o in de.Blk[it.Block])
                 {
-                    if (!string.Equals(o.Title, it.Task.Title, StringComparison.OrdinalIgnoreCase)) continue;
+                    if (!string.Equals(o.Display, it.Task.Display, StringComparison.OrdinalIgnoreCase)) continue;
                     if (nw == Status.Doing)
                         o.Status = Status.Doing;
                     else if (old == Status.Doing && o.Status == Status.Doing)
@@ -619,7 +619,7 @@ namespace LiSpect
             int total = 0;
             foreach (DayEntry d in store.Days.Values)
                 foreach (TaskItem t in d.Blk[it.Block])
-                    if (string.Equals(t.Title, it.Task.Title, StringComparison.OrdinalIgnoreCase)) { total++; break; }
+                    if (string.Equals(t.Display, it.Task.Display, StringComparison.OrdinalIgnoreCase)) { total++; break; }
 
             int scope = 1;
             if (total > 1)
@@ -644,13 +644,13 @@ namespace LiSpect
             }
             else
             {
-                string target = it.Task.Title;
+                string target = it.Task.Display;
                 foreach (DayEntry d in store.Days.Values)
                 {
                     if (scope == 2 && d.Date < cur) continue;
                     d.Blk[it.Block].RemoveAll(delegate (TaskItem t)
                     {
-                        return string.Equals(t.Title, target, StringComparison.OrdinalIgnoreCase);
+                        return string.Equals(t.Display, target, StringComparison.OrdinalIgnoreCase);
                     });
                 }
             }
@@ -749,9 +749,10 @@ namespace LiSpect
                     if (mode == 1) day.Mode = (b == 2) ? 2 : 0;
                     else if (mode == 2 && b < 2) day.Mode = 0;
                 }
+                string keyDisplay = topic.Length > 0 ? title + " (" + topic + ")" : title;
                 bool dup = false;
                 foreach (TaskItem x in day.Blk[b])
-                    if (string.Equals(x.Title, title, StringComparison.OrdinalIgnoreCase)) { dup = true; break; }
+                    if (string.Equals(x.Display, keyDisplay, StringComparison.OrdinalIgnoreCase)) { dup = true; break; }
                 if (dup) continue;
                 TaskItem t = new TaskItem();
                 t.Title = title; t.Topic = topic;
@@ -884,7 +885,7 @@ namespace LiSpect
                         {
                             bool found = false;
                             foreach (TaskItem x in o.Blk[b])
-                                if (string.Equals(x.Title, t.Title, StringComparison.OrdinalIgnoreCase)) { found = true; break; }
+                                if (string.Equals(x.Display, t.Display, StringComparison.OrdinalIgnoreCase)) { found = true; break; }
                             if (!found) o.Blk[b].Add(t);
                         }
                 }
